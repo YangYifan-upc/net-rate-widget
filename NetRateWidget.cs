@@ -120,12 +120,16 @@ namespace NetRateWidget {
             internal readonly Gdi.Drawing2D.GraphicsPath[] Paths=new Gdi.Drawing2D.GraphicsPath[10];
             internal readonly Gdi.RectangleF[] Bounds=new Gdi.RectangleF[10];
             internal readonly float MinY, MaxY, Width;
+            static Gdi.FontFamily PickFont() {
+                try {return new Gdi.FontFamily("Segoe UI Semibold");}
+                catch(ArgumentException){return new Gdi.FontFamily("Segoe UI");}
+            }
             internal DigitAtlas() {
                 float top=float.PositiveInfinity, bottom=float.NegativeInfinity, width=0;
-                using(var font=new Gdi.FontFamily("Segoe UI"))
+                using(var font=PickFont())
                 for(int i=0;i<10;i++) {
                     var p=new Gdi.Drawing2D.GraphicsPath();
-                    p.AddString(i.ToString(CultureInfo.InvariantCulture),font,(int)Gdi.FontStyle.Bold,32,
+                    p.AddString(i.ToString(CultureInfo.InvariantCulture),font,(int)Gdi.FontStyle.Regular,32,
                         new Gdi.PointF(0,0),Gdi.StringFormat.GenericTypographic);
                     Paths[i]=p; var b=Bounds[i]=p.GetBounds();
                     top=Math.Min(top,b.Top); bottom=Math.Max(bottom,b.Bottom); width=Math.Max(width,b.Width);
@@ -137,10 +141,10 @@ namespace NetRateWidget {
         static void Number(Gdi.Graphics g,string value,Gdi.Color color) {
             // Use exactly the same size for all normal one- to three-digit speeds.
             // Exceptionally large MB/s values keep all digits and fit the available width.
-            float cell=Math.Min(10f,30f/value.Length);
-            float xScale=(cell-0.85f)/Digits.Width, yScale=23.5f/(Digits.MaxY-Digits.MinY);
+            float cell=value.Length<=3?10.4f:30f/value.Length;
+            float xScale=(cell-0.45f)/Digits.Width, yScale=18.5f/(Digits.MaxY-Digits.MinY);
             if(value.Length>3) yScale*=Math.Max(0.6f,cell/10f);
-            float y=16-(Digits.MaxY+Digits.MinY)*0.5f*yScale;
+            float y=14.65f-(Digits.MaxY+Digits.MinY)*0.5f*yScale;
             float x=16-value.Length*cell*0.5f+cell*0.5f;
             using(var brush=new Gdi.SolidBrush(color))
             for(int i=0;i<value.Length;i++) {
@@ -187,7 +191,7 @@ namespace NetRateWidget {
             using(var dark=new Gdi.SolidBrush(Gdi.Color.FromArgb(31,36,43))) {
                 g.FillRectangle(light,0,0,480,90);
                 g.FillRectangle(dark,0,90,480,90);
-                string[] samples={"7K","77K","777K","3M","33M","333M"};
+                string[] samples={"7K","99K","268K","3M","48M","125M"};
                 for(int t=0;t<2;t++)
                 for(int i=0;i<samples.Length;i++) {
                     using(var b=Draw(samples[i],24,t)) g.DrawImageUnscaled(b,28+i*80,10+t*90);
